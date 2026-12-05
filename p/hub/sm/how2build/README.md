@@ -7,7 +7,7 @@ first ensure you have all the necessary files by copypasting the following into 
 mkdir -p kit/res boot efi/boot
 dl() { [ -e $1 ] || wget -O $1 $2; }
 dlf() { f=${2##*/}; [ -e $1/$f ] || wget -O $1/$f $2; }
-dl /tmp/memtestb.zip        https://memtest.org/download/v9.00/mt86plus_9.00.binaries.zip
+dl /tmp/memtestb.zip        https://memtest.org/download/v9.10/mt86plus_9.10.binaries.zip
 dlf kit/                    https://github.com/9001/copyparty/releases/latest/download/copyparty-sfx.py
 dlf kit/                    https://github.com/9001/copyparty/releases/latest/download/copyparty-en.pyz
 dl kit/copyparty-git.zip    https://github.com/9001/copyparty/archive/refs/heads/hovudstraum.zip

@@ -18,14 +18,14 @@ chk_no265
 
 PKGS=(
 	alsa-utils aria2 cdparanoia chntpw ddrescue device-mapper
-	dmraid entr gcompat git ipcalc irssi kbd-vlock
+	dmraid entr gcompat git ipcalc ipmitool irssi kbd-vlock
 	lvm2 mdadm mtr nmap pingu py3-pillow ranger rpm2cpio rsync
 	sox ttyd unionfs-fuse w3m xdelta3 xfsprogs-extra xorriso
 )
 [ $a310 ] && PKGS+=(
 	p7zip py3-zmq sc
 ) || PKGS+=(
-	7zip btrfs-compsize helix hexyl nyancat
+	7zip btrfs-compsize hexyl nyancat
 	par2cmdline py3-pyzmq sc-im time tmatrix treedude
 	tty-solitaire fbida-fbi font-{droid,terminus}
 )
@@ -56,7 +56,10 @@ imshrink_filter_irmods '' '' '
 # remove large useless kmods (but keep wifi and GPUs), saves 30 MiB
 imshrink_filter_mods '' '' '
 	/\/(rtl_bt|bluetooth|infiniband|hfi1)/{next}  # bt, infiniband
+	/\/ath1[12]k\/QCN9[02]74\//{next}  # ap/router wifi
+	/\/(mediatek|mt76)\/mt791[56]/{next}  # ap/router wifi
 	/(raspberry|banana)pi|\.pine64/{next}  # arm sbc (normally covered by removing brcm)
+	/\/intel\/ish\//{next}  # laptop sensors (rotation/brightness/proximity)
 	/\/firmware\/cirrus\/cs35l/{next}  # big fw: sound/dsp
     /\/snd-soc-wm5102/{next}  # big fw: sound/dsp
 	/\/firmware\/nvidia\//{next}  # nvidia gpus
@@ -68,6 +71,7 @@ imshrink_filter_mods '' '' '
 	/\/(ocfs2)\//{next}  # filesystems
     /\/nls_cp(932|936|949|950)/{next}  # cjk fat32
     /\/scsi\/(lpfc|qla[24]xxx|elx|fnic)\//{next}  # big fw: fibre channel scsi (qlogic, emulex)
+	/\/firmware\/phanfw.bin\//{next}  # big fw: NetXen/QLogic 3000/3100, 10GbE anno 2000~2010 (proliant g6/g7)
 	/\/(de4x5|dmfe|irdma|evbug|eth1394|i8xx-tco|via-ircc|snd-atiixp-modem|snd-intel8x0m|snd-via82xx-modem|snd-pcsp|hostap|hostap_cs|aty128fb|atyfb|radeonfb|i810fb|cirrusfb|intelfb|kyrofb|i2c-matroxfb|hgafb|nvidiafb|rivafb|savagefb|sstfb|neofb|tridentfb|tdfxfb|viafb|virgefb|vga16fb|matroxfb_base|vt8623fb|ohci1394|video1394|dv1394|hfcmulti|hfcpci|hfcsusb|e_powersaver|microcode|tiny_power_button)\.ko/{next}
 '
 

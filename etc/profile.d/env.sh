@@ -65,11 +65,11 @@ if [ -d /etc/apk/ ] ; then
 	alias mc='[ -e /usr/bin/mc ] || apka mc; /usr/bin/mc -S /usr/share/mc/skins/nicedark.ini'
 	alias i='apk add'
 fi
-for c in bmon htop lshw ncdu picocom ranger sl sshfs testdisk vim; do
+for c in bmon htop lshw ncdu picocom ranger sl sshfs testdisk; do
 	alias $c="unalias $c; which $c >/dev/null || apka $c; $c"
 done
-for c in telnet vlock; do
-	alias $c="unalias $c; which $c >/dev/null || apka cmd:$c; $c"
+for c in telnet:inetutils-telnet vim:vim-classic vlock:kbd-vlock; do
+	p=${c#*:}; c=${c%:*}; alias $c="unalias $c; which $c >/dev/null || apka $p || apka cmd:$c; $c"
 done
 
 alias q='kill -9 $$'

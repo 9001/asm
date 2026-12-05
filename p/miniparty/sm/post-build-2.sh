@@ -10,7 +10,7 @@ PKGS=(
 	bash coreutils util-linux iproute2-minimal
 	openssh openssh-server python3 tmux
 	btrfs-progs dosfstools e2fsprogs-extra exfatprogs ntfs-3g ntfs-3g-progs xfsprogs  # filesystems
-	mimalloc2 mimalloc2-insecure  # optional speed hack
+	mimalloc2  # optional speed hack
 	py3-pillow  # to create thumbnails
 )
 fetch_apks "${PKGS[@]}"
@@ -40,7 +40,7 @@ imshrink_filter_irmods '' '' '
 imshrink_filter_mods '' '' '
 	/\/(rtl_bt|bluetooth|infiniband|hfi1)/{next}  # bt, infiniband
     /\/(wireless|mac80211|brcmfmac|ti-connectivity)/{next}  # wifi
-    /\/firmware\/(ath1[01]k|mediatek|iwlwifi|rtlwifi)/{next}  # wifi
+    /\/firmware\/(ath1[0-9]k|mediatek|iwlwifi|rtlwifi)/{next}  # wifi
     /\/(drivers\/multimedia|kernel\/drivers\/media)\//{next}  # capturecards, webcams
 	/\/input\/(touchscreen|mouse)\//{next}
 	/\/wacom|hid-(wiimote|playstation|nintendo)/{next}
@@ -48,6 +48,7 @@ imshrink_filter_mods '' '' '
 	/\/firmware\/cirrus\/cs35l/{next}  # big fw: sound/dsp
     /\/snd-soc-wm5102/{next}  # big fw: sound/dsp
 	/(raspberry|banana)pi|\.pine64/{next}  # arm sbc (normally covered by removing brcm)
+	/\/intel\/ish\//{next}  # laptop sensors (rotation/brightness/proximity)
 	/\/firmware\/nvidia\//{next}  # nvidia gpus
 	/\/amdgpu/{next}  # amd gpus
 	/\/(firmware|drm)\/xe\//{next}  # intel igpu (nextgen)
@@ -67,6 +68,7 @@ imshrink_filter_mods '' '' '
 	/\/block\/(rbd|nbd|floppy)\.ko/{next}  # more blockdevs
 	/\/(drivers|nvme)\/target\//{next}  # iscsi
     /\/scsi\/(lpfc|qla[24]xxx|elx|fnic)\//{next}  # big fw: fibre channel scsi (qlogic, emulex)
+	/\/firmware\/phanfw.bin\//{next}  # big fw: NetXen/QLogic 3000/3100, 10GbE anno 2000~2010 (proliant g6/g7)
     /\/net\/(netfilter|bridge|bonding|team|wireguard|sunrpc|sched|ceph)\//{next}  # fancy networking
     /\/net\/(sctp|tipc|rxrpc|openvswitch|ieee802154)\//{next}  # more networking
 	/\/net\/(can|ppp|vxlan|arcnet|nfc)\//{next}  # more networking

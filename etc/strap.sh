@@ -3,7 +3,7 @@
 
 [ -e /z/asm.usb ] && sed -ri /:/d /etc/apk/repositories  # managed by wrepo
 
-command -v bash >/dev/null || /etc/bin/apka -Q bash || true
+[ -e /dev/shm/nobash ] || command -v bash >/dev/null || /etc/bin/apka -Q bash util-linux || touch /dev/shm/nobash
 hash -r
 . /etc/profile
 
@@ -64,7 +64,6 @@ printf '\033[36m * %s + %s ready\033[0m\n' \
 motd
 
 # switch to bash + add loggers
-apka -Q util-linux bash tar || true
 [ $SHELL = /bin/bash ] &&
   sed -ri 's^/a?sh$^/bash^' /etc/passwd
 

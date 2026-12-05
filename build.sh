@@ -154,7 +154,7 @@ not_mounted() {
     done
     return 0
 }
-not_mounted "$usb_out" || {
+not_mounted "$(realpath "$usb_out")" || {
     echo "output file $usb_out is mounted; trying to unmount..."
     umount "$usb_out" || true
     not_mounted "$usb_out" || {
@@ -383,6 +383,8 @@ rm fs/sm/img/asm-profile.sh
 
 # live-env: finalize apkovl
 ( cd fs/sm/img
+  f=sm/post-build-ovl.sh
+  [ -e $f ] && $(command -v bash || echo $SHELL) $f
   tar -czf the.apkovl.tar.gz --numeric-owner --owner=0 --group=0 etc
   rm -rf etc )
 
@@ -404,7 +406,7 @@ eh() {
 trap eh INT TERM EXIT
 
 log hello from asm builder
-c="apk add -q bash util-linux sfdisk syslinux dosfstools alpine-conf"
+c="apk add -q bash util-linux tar sfdisk syslinux dosfstools alpine-conf"
 if ! $c 2>/dev/null; then
     wrepo
     $c

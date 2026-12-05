@@ -132,18 +132,24 @@ recommended_apks() {
         acpica dmidecode libcpuid-tool lm-sensors lshw nvme-cli
           pciutils sgdisk smartmontools testdisk tinyalsa usbutils
         efibootmgr efivar mokutil sbsigntool
-        mimalloc2 mimalloc2-insecure
+        mimalloc2 mimalloc3 mimalloc3-insecure
         cryptsetup fuse fuse3 nbd nbd-client partclone sfdisk
         btrfs-progs dosfstools e2fsprogs-extra exfatprogs
           mtools ntfs-3g ntfs-3g-progs squashfs-tools xfsprogs
         bc diffutils file findutils grep hexdump htop jq less lsof mc ncdu
-          patch picocom procps-ng psmisc pv sl sqlite strace tar tmux vim
+          patch picocom procps-ng psmisc pv sl sqlite strace tar tmux vim vim-classic
         "$@"
     )
     local excl=()
-    grep -E '^3\.1[0-6]\.' /etc/alpine-release && excl=(
+    grep -E '^3\.2[5-9]\.|^3\.[3-9]' /etc/alpine-release && excl+=(
+        vim
+    )
+    grep -E '^3\.1|^3\.2[0-4]\.' /etc/alpine-release && excl+=(
+        mimalloc3{,-insecure} vim-classic
+    )
+    grep -E '^3\.1[0-6]\.' /etc/alpine-release && excl+=(
         inetutils-telnet libcpuid-tool mokutil procps-ng
-        mimalloc2 mimalloc2-insecure
+        mimalloc2
     )
     grep -E '^3\.1[0-4]\.' /etc/alpine-release && excl+=(
         partclone
@@ -434,10 +440,12 @@ imshrink_filter_mods() {
     [ "$drop" ] && drop="/$drop/{next}"
     [ "$keep" ] && keep="/$keep/{print;next}"
     base='
-        /\/(brcm|mrvl|ath1.k|ti-connectivity|rtlwifi|rtl_bt|wireless|bluetooth)\/|iwlwifi/{next}  # wifi/bt
+        /\/(brcm|mrvl|ath1[0-9]k|ti-connectivity|rtlwifi|rtl_bt|wireless|bluetooth)\/|iwlwifi/{next}  # wifi/bt
         /\/(amdgpu|radeon|nvidia|nouveau)\//{next}  # pcie gpus
         /\/(netronome)\//{next}  # agilio smartnics
         /\/(infiniband)\//{next}  # enterprise networking
+        /\/ath1[12]k\/QCN9[02]74\//{next}  # ap/router wifi
+        /\/(mediatek|mt76)\/mt791[56]/{next}  # ap/router wifi
         /\/(drivers\/multimedia|kernel\/drivers\/media)\//{next}  # capturecards, webcams
         /\/(ueagle-atm)\//{next}  # adsl modems
         /\/(ocfs2)\//{next}  # filesystems
@@ -622,13 +630,14 @@ uki_make() {
 
     log unpacking initramfs
     (gzip -d < $f || xz -d < $f) | cpio -idm
-    patch init </etc/patches/init-uki.patch
-    patch init </etc/patches/init-cmdline.patch
-    patch init </etc/patches/init-no-ml-pgp.patch
-    [ "$sec" ] && patch init </etc/patches/init-passwd.patch
-    patch init </etc/patches/init-uki-cosmetic.patch
+    patch -F0 init </etc/patches/init-uki.patch
+    patch -F0 init </etc/patches/init-cmdline.patch
+    patch -F0 init </etc/patches/init-no-ml-pgp.patch
+    [ "$sec" ] && patch -F0 init </etc/patches/init-passwd.patch
+    patch -F0 init </etc/patches/init-uki-cosmetic.patch || true
     grep -q volblk= init ||
         patch -F0 init </etc/patches/init-findfs.patch
+    rm -f init.orig init.rej
 
     cp /dev/shm/cmdline .
     rm -rf x; mkdir x; cd x

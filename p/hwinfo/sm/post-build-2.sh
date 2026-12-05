@@ -9,8 +9,8 @@ echo $IVER | grep -qE '^3\.1[0-4]' && fastbuild=1  # can't imshrink
 
 pkgs=(
     bash coreutils util-linux dosfstools
-    acpica dmidecode libcpuid-tool lshw nvme-cli
-      pciutils smartmontools usbutils
+    acpica dmidecode ethtool libcpuid-tool lshw
+      nvme-cli pciutils smartmontools usbutils
 )
 pkgs+=(python3)  # enable hw-info html generator; disable to save 8 MiB
 excl=()
@@ -52,9 +52,10 @@ imshrink_filter_irmods '' '' '
 imshrink_filter_mods '' '' '
 	/\/(rtl_bt|bluetooth|infiniband|hfi1)/{next}  # bt, infiniband
     /\/(wireless|mac80211|brcmfmac|ti-connectivity)/{next}  # wifi
-    /\/firmware\/(ath1[01]k|mediatek|iwlwifi|rtlwifi)/{next}  # wifi
+    /\/firmware\/(ath1[0-9]k|mediatek|iwlwifi|rtlwifi)/{next}  # wifi
     /\/(drivers\/multimedia|kernel\/drivers\/media)\//{next}  # capturecards, webcams
 	/(raspberry|banana)pi|\.pine64/{next}  # arm sbc (normally covered by removing brcm)
+	/\/intel\/ish\//{next}  # laptop sensors (rotation/brightness/proximity)
 	/\/firmware\/nvidia\//{next}  # nvidia gpus
 	/\/amdgpu/{next}  # amd gpus
 	/\/drivers\/accel\//{next}  # ML/LLM junk
@@ -67,6 +68,7 @@ imshrink_filter_mods '' '' '
     /\/fs\/(fuse|netfs|jffs2|orangefs|hfsplus)\//{next}  # more filesystems (smaller)
     /\/nls_cp(932|936|949|950)/{next}  # cjk fat32
     /\/scsi\/(lpfc|qla[24]xxx|elx|fnic)\//{next}  # big fw: fibre channel scsi (qlogic, emulex)
+	/\/firmware\/phanfw.bin\//{next}  # big fw: NetXen/QLogic 3000/3100, 10GbE anno 2000~2010 (proliant g6/g7)
     /\/net\/(netfilter|bridge|bonding|team|wireguard|sunrpc|sched|ceph)\//{next}  # fancy networking
     /\/net\/(sctp|tipc|ipv6|rxrpc|openvswitch|ieee802154)\//{next}  # more networking
     /\/(kernel\/drivers\/md)\//{next}  # raid etc

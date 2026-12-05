@@ -40,6 +40,8 @@ rm="$(
 }
 
 echo "skipping unavailable pkgs: $rm" >&2
-apk $aa del -q --progress=no $rm
+a=
+[ ${IVER:-3.10} = 3.10 ] || a=--progress=no
+apk $aa del -q $a $rm
 printf '%s\n' "$rm" > /dev/shm/apka.rm
 exit $rv

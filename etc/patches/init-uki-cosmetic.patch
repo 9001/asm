@@ -1,4 +1,4 @@
-@@ -308,2 +308,3 @@
- 		fi
+@@ -362,2 +362,3 @@
+ 		local mntinfo
 +		[ "$dir" = /the.apkovl.tar.gz ] && continue
- 		local dev=$(df -P "$dir" | tail -1 | awk '{print $1}')
+ 		dev=$(df -P "$dir" | tail -1 | awk '{print $1}')
