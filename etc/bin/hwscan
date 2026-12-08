@@ -84,7 +84,7 @@ runcmds() {
 
 		[ "$cmd" = acpidump ] && (
 			mkdir $cmd; cd $cmd; $cmd -b; cd ..
-			tar -czvf $cmd.tgz $cmd; rm -rf $cmd
+			tar -czf $cmd.tgz $cmd; rm -rf $cmd
 		) && continue
 
 		fn="$(printf '%s' "$cmd" | tr -cs '[:alnum:]' -)"
@@ -138,6 +138,13 @@ d=/
 while [ -e $d ]; do
 	d="$outdir/$(utime 2>/dev/null || date +%s.%N)"
 done
+
+for n in 1 2 ; do dmidecode -q -t $n | awk '
+/^\t(Manufacturer|Product Name|Version|Serial Number|Asset Tag):/{
+sub(/[^:]+: /,"");gsub(/[^[:print:]]/,"?");sub(/^Not Specified$/,"_");
+printf"\e[44m|\e[0m%s",substr($0,1,40);
+}'; echo; done
+
 cmt="$1"
 [ $# -gt 0 ] && ask= || ask=1
 [ $# -gt 1 ] && {
