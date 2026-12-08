@@ -102,7 +102,17 @@ eimg="$td"/boot/grub/efi.img
 befi=$(echo "$td"/efi/boot/boot*.efi)
 sz=$(cat "$td"/efi/boot/* | wc -c | awk '{print int($1/1024)+256}')
 
-[ -e "$eimg" ] || { befi=; sz=0; }
+# x64: ensure efi.img even if usb golfed it away;
+# BootNoEmul1=/boot/syslinux/isohdpfx.bin  (bios; if-exist)
+# BootNoEmul2=/boot/grub/efi.img  (conditionally-rebuilt)
+[ -e "$td"/apks/x86_64 ] || {
+    # !x64; skip efi.img iff !exist
+    [ -e "$eimg" ] || { befi=; sz=0; }
+}
+z=
+[ "$eimg" ] && [ -e "$eimg" ] && z=1
+[ "$eimg" ] && [ "$befi" ] && [ -e "$befi" ] && z=1
+[ "$z" ] || warn "image is bios-only (no uefi)"
 
 # files are extracted (safe to tamper with) and not uki?
 [ $ex ] && [ "$td" != "$usb_src" ] && [ $sz -lt 4141 ] && (
